@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scale-myapp-down
+spec:
+  schedule: "45 14 * * *"  # 2:30 PM
+  timeZone: "Asia/Kolkata"  # IST
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: scaler-sa
+          containers:
+          - name: scaler
+            image: bitnami/kubectl:latest
+            command:
+            - /bin/sh
+            - -c
+            - kubectl scale deployment myapp --replicas=0
+          restartPolicy: OnFailure
